@@ -249,23 +249,12 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         _section('设备', device),
+        _section('存储', _storageMap(storage)),
         _section('CPU', cpu),
         _section('内存', memory),
         _section('显示', display),
         _section('电池', battery),
         _section('网络', _networkMap(network, interfaces)),
-        if (storage.isNotEmpty) ...[
-          ListHeader(title: '存储'),
-          generateGroup([
-            for (final item in storage)
-              DecorationListItem(
-                title: Text('${_asMap(item)['mount'] ?? ''}'),
-                subtitle: Text(
-                  '${_formatKb(_intOf(_asMap(item)['used_kb']))} / ${_formatKb(_intOf(_asMap(item)['total_kb']))} (${_asMap(item)['percent'] ?? 0}%)',
-                ),
-              ),
-          ]),
-        ],
         if (_error.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
@@ -289,6 +278,17 @@ class _HomePageState extends State<HomePage> {
           return '${m['iface'] ?? ''} ${m['family'] ?? ''} ${m['address'] ?? ''}';
         })
         .join('\n');
+    return out;
+  }
+
+  Map<String, dynamic> _storageMap(List<dynamic> storage) {
+    final out = <String, dynamic>{};
+    for (final item in storage) {
+      final m = _asMap(item);
+      final mount = '${m['mount'] ?? ''}';
+      if (mount.isEmpty) continue;
+      out[mount] = '${_formatKb(_intOf(m['used_kb']))} / ${_formatKb(_intOf(m['total_kb']))} (${m['percent'] ?? 0}%)';
+    }
     return out;
   }
 
