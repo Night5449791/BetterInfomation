@@ -215,7 +215,7 @@ class MainActivity : FlutterActivity() {
         // native library directory; stage a copy in /data/local/tmp first.
         val tmp = "/data/local/tmp/betterinfo_bin"
         val staged = try {
-            val copyCmd = "cat " + shellQuote(bin) + " > " + tmp + " && chmod 755 " + tmp
+            val copyCmd = "dd if=" + shellQuote(bin) + " of=" + tmp + " bs=65536 2>/dev/null && chmod 755 " + tmp
             val cp = collect(newShizukuProcess(arrayOf("sh", "-c", copyCmd)), 15000)
             cp.code == 0
         } catch (t: Throwable) {
@@ -223,6 +223,16 @@ class MainActivity : FlutterActivity() {
             false
         }
         val target = if (staged) tmp else bin
+        var direct = ExecResult(-1, "", "exec failed")
+        try {
+            direct = collect(newShizukuProcess(arrayOf(target) + args), 15000)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Shizuku exec failed", t)
+            direct = ExecResult(-1, "", t.message ?: "exec failed")
+        }
+        if (direct.code == 0 || direct.out.trimStart().startsWith("{")) {
+            return direct
+        }
         val cmd = buildString {
             append(shellQuote(target))
             for (a in args) {
@@ -231,10 +241,11 @@ class MainActivity : FlutterActivity() {
             }
         }
         return try {
-            collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 15000)
+            val viaShell = collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 15000)
+            if (viaShell.code == 0 || viaShell.out.trimStart().startsWith("{")) viaShell else direct
         } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku exec failed", t)
-            ExecResult(-1, "", t.message ?: "exec failed")
+            Log.w(TAG, "Shizuku via-shell exec failed", t)
+            direct
         }
     }
 
