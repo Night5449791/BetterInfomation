@@ -221,6 +221,21 @@ class MainActivity : FlutterActivity() {
 
     private fun binaryPath(): String = File(applicationInfo.nativeLibraryDir, "libbetterinfo.so").absolutePath
 
+    private fun diag(endpoint: String, text: String) {
+        try {
+            val url = java.net.URL("http://127.0.0.1:7887/" + endpoint)
+            val conn = url.openConnection() as java.net.HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.connectTimeout = 1500
+            conn.readTimeout = 1500
+            conn.outputStream.use { it.write(text.take(8000).toByteArray()) }
+            conn.responseCode
+            conn.disconnect()
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun execShizuku(args: Array<String>): ExecResult {
         val bin = binaryPath()
         val tmp = "/data/local/tmp/betterinfo_bin"
@@ -229,9 +244,11 @@ class MainActivity : FlutterActivity() {
             val copyCmd = "dd if=" + shellQuote(bin) + " of=" + tmp + " bs=65536 2>/dev/null && chmod 755 " + tmp
             val cp = collect(newShizukuProcess(arrayOf("sh", "-c", copyCmd)), 20000)
             Log.i(TAG, "stage code=${cp.code} out=${cp.out} err=${cp.err}")
+            diag("stage", "code=${cp.code} out=${cp.out.take(500)} err=${cp.err.take(1000)}")
             cp.code == 0
         } catch (t: Throwable) {
             Log.w(TAG, "Shizuku stage failed", t)
+            diag("stageThrow", "${t.javaClass.name}: ${t.message} ${t.stackTraceToString().take(800)}")
             false
         }
         val target = if (staged) tmp else bin
@@ -245,9 +262,11 @@ class MainActivity : FlutterActivity() {
         return try {
             val r = collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 20000)
             Log.i(TAG, "exec code=${r.code} out=${r.out.take(120)} err=${r.err.take(200)}")
+            diag("exec", "code=${r.code} out=${r.out.take(500)} err=${r.err.take(1000)}")
             r
         } catch (t: Throwable) {
             Log.w(TAG, "Shizuku exec failed", t)
+            diag("execThrow", "${t.javaClass.name}: ${t.message} ${t.stackTraceToString().take(800)}")
             ExecResult(-1, "", t.message ?: "exec failed")
         }
     }
