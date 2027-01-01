@@ -67,6 +67,18 @@ class MainActivity : FlutterActivity() {
                 "requestShizuku" -> result.success(requestShizuku())
                 "openShizuku" -> result.success(openShizuku())
                 "read" -> handleExec(emptyArray(), result)
+                "debug" -> {
+                    Thread {
+                        val msg = try {
+                            val cmd = call.argument<String>("cmd") ?: "id"
+                            val r = execShizuku(arrayOf(cmd))
+                            "code=${r.code} out=${r.out.take(200)} err=${r.err.take(200)}"
+                        } catch (t: Throwable) {
+                            "throw=${t.javaClass.name}: ${t.message}"
+                        }
+                        runOnUiThread { result.success(msg) }
+                    }.start()
+                }
                 "setLabel" -> {
                     val hex = call.argument<String>("hex") ?: ""
                     handleExec(arrayOf("--set-label-hex", hex), result)
