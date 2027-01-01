@@ -11,7 +11,7 @@ void main() {
   runApp(const BetterInfoApp());
 }
 
-class _UiStrings extends UiLocalizations {
+class _UiStrings implements UiLocalizations {
   const _UiStrings();
 
   @override
@@ -107,7 +107,7 @@ class BetterInfoApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const HomePage(bridge: Bridge()),
+      home: HomePage(bridge: Bridge()),
     );
   }
 }

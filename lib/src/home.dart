@@ -110,7 +110,14 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return PrismScaffold(
-      bar: AppBar(
+      bar: _buildBar(context),
+      body: _status.hasPrivilege ? _buildInfo(context) : _buildRefused(context),
+    );
+  }
+
+  PreferredSizeWidget _buildBar(BuildContext context) {
+    return _Bar(
+      child: AppBar(
         title: const Text('Better Information'),
         actions: [
           if (_status.hasPrivilege)
@@ -123,7 +130,6 @@ class _HomePageState extends State<HomePage> {
             ),
         ],
       ),
-      body: _status.hasPrivilege ? _buildInfo(context) : _buildRefused(context),
     );
   }
 
@@ -334,4 +340,16 @@ String _formatKb(int kb) {
   if (kb >= 1024 * 1024) return '${(kb / 1024 / 1024).toStringAsFixed(1)} GB';
   if (kb >= 1024) return '${(kb / 1024).toStringAsFixed(1)} MB';
   return '$kb KB';
+}
+
+class _Bar extends StatelessWidget implements PreferredSizeWidget {
+  const _Bar({required this.child});
+
+  final Widget child;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+
+  @override
+  Widget build(BuildContext context) => child;
 }
