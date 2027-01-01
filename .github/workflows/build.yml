@@ -1,0 +1,51 @@
+name: Build BetterInfomation APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Build Rust binary for Android
+        run: |
+          export NDK_HOME="$ANDROID_NDK_HOME"
+          if [ -z "$NDK_HOME" ]; then NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/* | tail -1)"; fi
+          echo "NDK=$NDK_HOME"
+          export CC_aarch64_linux_android="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang"
+          export AR_aarch64_linux_android="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
+          cd rust
+          cargo build --release --target aarch64-linux-android
+          mkdir -p ../android/app/src/main/jniLibs/arm64-v8a
+          cp target/aarch64-linux-android/release/betterinfo ../android/app/src/main/jniLibs/arm64-v8a/libbetterinfo.so
+          file ../android/app/src/main/jniLibs/arm64-v8a/libbetterinfo.so
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: betterinfomation-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
