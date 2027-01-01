@@ -211,28 +211,30 @@ class MainActivity : FlutterActivity() {
 
     private fun execShizuku(args: Array<String>): ExecResult {
         val bin = binaryPath()
-        val direct = try {
-            collect(newShizukuProcess(arrayOf(bin) + args), 15000)
-        } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku direct exec failed", t)
-            ExecResult(-1, "", t.message ?: "exec failed")
-        }
-        if (direct.code == 0 || direct.out.trimStart().startsWith("{")) {
-            return direct
-        }
-        // Some Android builds do not allow the shell domain to execute from the
-        // app's native library directory. Copy it to /data/local/tmp once.
-        return try {
-            val tmp = "/data/local/tmp/betterinfo_bin"
+        // The shell domain cannot reliably execute directly inside the app's
+        // native library directory; stage a copy in /data/local/tmp first.
+        val tmp = "/data/local/tmp/betterinfo_bin"
+        val staged = try {
             val copyCmd = "cat " + shellQuote(bin) + " > " + tmp + " && chmod 755 " + tmp
             val cp = collect(newShizukuProcess(arrayOf("sh", "-c", copyCmd)), 15000)
-            if (cp.code != 0) {
-                return direct
-            }
-            collect(newShizukuProcess(arrayOf(tmp) + args), 15000)
+            cp.code == 0
         } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku fallback exec failed", t)
-            direct
+            Log.w(TAG, "Shizuku stage failed", t)
+            false
+        }
+        val target = if (staged) tmp else bin
+        val cmd = buildString {
+            append(shellQuote(target))
+            for (a in args) {
+                append(' ')
+                append(shellQuote(a))
+            }
+        }
+        return try {
+            collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 15000)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Shizuku exec failed", t)
+            ExecResult(-1, "", t.message ?: "exec failed")
         }
     }
 

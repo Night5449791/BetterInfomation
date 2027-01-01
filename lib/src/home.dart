@@ -136,7 +136,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildRefused(BuildContext context) {
     final colors = context.colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 96, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 64, 16, 32),
       children: [
         Text(
           '拒绝运行',
@@ -213,7 +213,7 @@ class _HomePageState extends State<HomePage> {
     final interfaces = _asList(network['interfaces']);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 88, 0, 32),
+      padding: const EdgeInsets.fromLTRB(0, 56, 0, 32),
       children: [
         ListHeader(title: '权限', caption: _status.detail),
         generateGroup([
