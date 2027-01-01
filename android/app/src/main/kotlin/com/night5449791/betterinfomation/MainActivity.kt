@@ -223,28 +223,18 @@ class MainActivity : FlutterActivity() {
 
     private fun execShizuku(args: Array<String>): ExecResult {
         val bin = binaryPath()
-        // The shell domain cannot reliably execute directly inside the app's
-        // native library directory; stage a copy in /data/local/tmp first.
         val tmp = "/data/local/tmp/betterinfo_bin"
+        // 1. dd the binary from our private native lib dir into /data/local/tmp
         val staged = try {
             val copyCmd = "dd if=" + shellQuote(bin) + " of=" + tmp + " bs=65536 2>/dev/null && chmod 755 " + tmp
-            val cp = collect(newShizukuProcess(arrayOf("sh", "-c", copyCmd)), 15000)
+            val cp = collect(newShizukuProcess(arrayOf("sh", "-c", copyCmd)), 20000)
+            Log.i(TAG, "stage code=${cp.code} out=${cp.out} err=${cp.err}")
             cp.code == 0
         } catch (t: Throwable) {
             Log.w(TAG, "Shizuku stage failed", t)
             false
         }
         val target = if (staged) tmp else bin
-        var direct = ExecResult(-1, "", "exec failed")
-        try {
-            direct = collect(newShizukuProcess(arrayOf(target) + args), 15000)
-        } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku exec failed", t)
-            direct = ExecResult(-1, "", t.message ?: "exec failed")
-        }
-        if (direct.code == 0 || direct.out.trimStart().startsWith("{")) {
-            return direct
-        }
         val cmd = buildString {
             append(shellQuote(target))
             for (a in args) {
@@ -253,11 +243,12 @@ class MainActivity : FlutterActivity() {
             }
         }
         return try {
-            val viaShell = collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 15000)
-            if (viaShell.code == 0 || viaShell.out.trimStart().startsWith("{")) viaShell else direct
+            val r = collect(newShizukuProcess(arrayOf("sh", "-c", cmd)), 20000)
+            Log.i(TAG, "exec code=${r.code} out=${r.out.take(120)} err=${r.err.take(200)}")
+            r
         } catch (t: Throwable) {
-            Log.w(TAG, "Shizuku via-shell exec failed", t)
-            direct
+            Log.w(TAG, "Shizuku exec failed", t)
+            ExecResult(-1, "", t.message ?: "exec failed")
         }
     }
 
