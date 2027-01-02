@@ -1,6 +1,6 @@
 import 'util.dart';
 
-/// Typed accessors for the JSON produced by the Rust `betterinfo` binary (schema v2).
+/// Typed accessors for the JSON produced by the Rust `betterinfo` binary (schema v3).
 class Report {
   Report(this.raw);
 
@@ -18,6 +18,8 @@ class Report {
   Map<String, dynamic> get network => sec('network');
   Map<String, dynamic> get counts => sec('counts');
   Map<String, dynamic> get privilege => sec('privilege');
+  Map<String, dynamic> get drivers => sec('drivers');
+  bool get driversPrivileged => bVal(drivers['privileged']);
   List<Map<String, dynamic>> get storage => list('storage');
   List<Map<String, dynamic>> get sensors => list('sensors');
   List<Map<String, dynamic>> get temperatures => listOfMaps(cpu['temperatures']);

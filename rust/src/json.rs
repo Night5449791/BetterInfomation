@@ -74,6 +74,13 @@ impl Obj {
         }
     }
 
+    pub fn opt_f64(&mut self, key: &str, value: Option<f64>) {
+        match value {
+            Some(v) => self.f64(key, v),
+            None => self.raw(key, "null"),
+        }
+    }
+
     pub fn finish(mut self) -> String {
         self.body.push('}');
         self.body

@@ -118,6 +118,16 @@ class HardwarePage extends StatelessWidget {
         : iVal(battery['charge_counter_mah']);
     final current =
         battery['current_ma'] == null ? null : iVal(battery['current_ma']);
+    final currentAvg =
+        battery['current_avg_ma'] is num ? battery['current_avg_ma'] as num : null;
+    final voltageOcv =
+        battery['voltage_ocv_mv'] is num ? battery['voltage_ocv_mv'] as num : null;
+    final chargeType = sVal(battery['charge_type']);
+    final fgRawSoc =
+        battery['fg_raw_soc'] is num ? battery['fg_raw_soc'] as num : null;
+    final fgRawTrueSoc = battery['fg_raw_true_soc'] is num
+        ? battery['fg_raw_true_soc'] as num
+        : null;
     int? healthPct;
     if (chargeFull != null && chargeDesign != null && chargeDesign > 0) {
       healthPct = (chargeFull / chargeDesign * 100).round();
@@ -131,14 +141,21 @@ class HardwarePage extends StatelessWidget {
                 : '电池供电';
     final batteryRows = <Widget>[
       InfoRow('充电状态', batteryStatusLabel(bStatus)),
+      if (chargeType.isNotEmpty) InfoRow('充电类型', chargeType),
       if (bHealth.isNotEmpty) InfoRow('电池健康', batteryHealthLabel(bHealth)),
       InfoRow('电池温度', fmtTemp(temp)),
       InfoRow('电压', voltage > 0 ? '$voltage mV' : '—'),
+      if (voltageOcv != null && voltageOcv > 0)
+        InfoRow('开路电压', '${voltageOcv.round()} mV'),
       if (current != null) InfoRow('电流', '$current mA'),
+      if (currentAvg != null) InfoRow('平均电流', fmtMa(currentAvg)),
       if (chargeCounter != null) InfoRow('剩余电量', '$chargeCounter mAh'),
       if (chargeFull != null) InfoRow('满电容量', '$chargeFull mAh'),
       if (chargeDesign != null) InfoRow('设计容量', '$chargeDesign mAh'),
       if (healthPct != null) InfoRow('健康度（估算）', '$healthPct%'),
+      if (fgRawSoc != null) InfoRow('电量计原始电量', '${fgRawSoc.round()}%'),
+      if (fgRawTrueSoc != null)
+        InfoRow('电量计真实电量', '${fgRawTrueSoc.round()}%'),
       if (cycles != null) InfoRow('循环次数', '$cycles 次'),
       if (bTech.isNotEmpty) InfoRow('电池技术', bTech),
       InfoRow('供电方式', powerSource),

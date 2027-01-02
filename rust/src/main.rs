@@ -2,6 +2,7 @@ mod battery;
 mod cpu;
 mod device;
 mod display;
+mod drivers;
 mod gpu;
 mod json;
 mod memory;
@@ -81,7 +82,7 @@ fn collect() -> String {
     let p = props::Props::load();
 
     let mut root = Obj::new();
-    root.u64("schema", 2);
+    root.u64("schema", 3);
     root.u64("timestamp", ts);
 
     let mut priv_obj = Obj::new();
@@ -108,6 +109,7 @@ fn collect() -> String {
     root.raw("display", &display::build());
     root.raw("network", &network::build(&p));
     root.raw("sensors", &sensors::build());
+    root.raw("drivers", &drivers::build());
     root.raw("counts", &storage::counts());
     root.raw("props", &p.json());
 

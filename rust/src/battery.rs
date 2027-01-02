@@ -57,6 +57,11 @@ pub fn build() -> String {
     let mut usb = false;
     let mut wireless = false;
     let mut present = false;
+    let mut charge_type = String::new();
+    let mut fg_raw_soc: Option<i64> = None;
+    let mut fg_raw_true_soc: Option<i64> = None;
+    let mut voltage_ocv_mv: Option<i64> = None;
+    let mut current_avg_ma: Option<f64> = None;
     for line in dump.lines() {
         let l = line.trim();
         if let Some(v) = l.strip_prefix("level:") {
@@ -176,6 +181,43 @@ pub fn build() -> String {
         if let Some(v) = read_i64(&format!("{}/current_now", d)) {
             current_ma = Some(norm_ma(v));
         }
+        // Root-only extras exposed by MTK/Qualcomm gauge drivers.
+        charge_type = read_trim(&format!("{}/charge_type", d));
+        fg_raw_soc = read_i64(&format!("{}/fg_raw_soc", d));
+        fg_raw_true_soc = read_i64(&format!("{}/fg_raw_true_soc", d));
+        if let Some(mut v) = read_i64(&format!("{}/voltage_ocv", d)) {
+            if v > 10_000 {
+                v /= 1000;
+            }
+            if v > 0 {
+                voltage_ocv_mv = Some(v);
+            }
+        }
+        if let Some(v) = read_i64(&format!("{}/current_avg", d)) {
+            current_avg_ma = Some(if v.abs() >= 1000 {
+                v as f64 / 1000.0
+            } else {
+                v as f64
+            });
+        }
+    }
+
+    // Some MTK kernels expose a bogus charge_full_design on the battery node;
+    // the fuel gauge reports the real design capacity (in 0.1 mAh units).
+    if charge_design.is_none() {
+        if let Some(v) = read_i64("/sys/class/power_supply/mtk-gauge/energy_full_design") {
+            if v > 0 {
+                let m = (v + 5) / 10;
+                let plausible = if let Some(full) = charge_full {
+                    full > 0 && m as f64 >= full as f64 * 0.5 && m as f64 <= full as f64 * 2.0
+                } else {
+                    m >= 500 && m <= 20_000
+                };
+                if plausible {
+                    charge_design = Some(m);
+                }
+            }
+        }
     }
 
     if level < 0 {
@@ -212,6 +254,11 @@ pub fn build() -> String {
     o.opt_i64("charge_design_mah", charge_design);
     o.opt_i64("charge_counter_mah", charge_counter);
     o.opt_i64("current_ma", current_ma);
+    o.text("charge_type", &charge_type);
+    o.opt_i64("fg_raw_soc", fg_raw_soc);
+    o.opt_i64("fg_raw_true_soc", fg_raw_true_soc);
+    o.opt_i64("voltage_ocv_mv", voltage_ocv_mv);
+    o.opt_f64("current_avg_ma", current_avg_ma);
     o.bool("ac_powered", ac);
     o.bool("usb_powered", usb);
     o.bool("wireless_powered", wireless);

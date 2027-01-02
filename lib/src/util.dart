@@ -63,6 +63,31 @@ String fmtGhz(num khz) {
   return '${(khz / 1000).toStringAsFixed(0)} MHz';
 }
 
+String fmtBytes(num? bytes) {
+  if (bytes == null || bytes <= 0) return '—';
+  final v = bytes.toDouble();
+  if (v >= 1024 * 1024 * 1024) {
+    return '${(v / 1024 / 1024 / 1024).toStringAsFixed(2)} GB';
+  }
+  if (v >= 1024 * 1024) return '${(v / 1024 / 1024).toStringAsFixed(1)} MB';
+  if (v >= 1024) return '${(v / 1024).toStringAsFixed(1)} KB';
+  return '${v.toStringAsFixed(0)} B';
+}
+
+String fmtFreqHz(num? hz) {
+  if (hz == null || hz <= 0) return '—';
+  final v = hz.toDouble();
+  if (v >= 1e9) return '${(v / 1e9).toStringAsFixed(2)} GHz';
+  if (v >= 1e6) return '${(v / 1e6).toStringAsFixed(0)} MHz';
+  if (v >= 1e3) return '${(v / 1e3).toStringAsFixed(0)} kHz';
+  return '${v.toStringAsFixed(0)} Hz';
+}
+
+String fmtMa(num v) {
+  if (v == v.roundToDouble()) return '${v.round()} mA';
+  return '${v.toStringAsFixed(1)} mA';
+}
+
 String fmtUptime(int seconds) {
   if (seconds <= 0) return '—';
   final d = seconds ~/ 86400;

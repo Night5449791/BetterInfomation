@@ -4,6 +4,7 @@ import 'package:flutter_miuix/miuix.dart';
 import '../shell.dart';
 import '../util.dart';
 import '../widgets.dart';
+import 'drivers_page.dart';
 import 'props_page.dart';
 import 'sensors_page.dart';
 import 'temps_page.dart';
@@ -122,6 +123,21 @@ class SystemPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: MiuixHorizontalDivider(),
+              ),
+              MiuixArrowPreference(
+                title: '驱动信息',
+                summary: rep.driversPrivileged
+                    ? 'Mali 负载 / 调频 / UFS / ZRAM / 背光'
+                    : 'Mali 负载 / 调频 / UFS / ZRAM / 背光 · 部分需要 Root',
+                onClick: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => DriversPage(drivers: rep.drivers),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -147,7 +163,7 @@ class SystemPage extends StatelessWidget {
             const InfoRow('应用名称', 'Better Information'),
             const InfoRow('应用 ID', 'com.night5449791.betterinfomation', mono: true),
             const InfoRow('版本', '$kAppVersion（build $kAppBuild）'),
-            const InfoRow('采集核心', 'Rust · betterinfo（schema v2）'),
+            const InfoRow('采集核心', 'Rust · betterinfo（schema v3）'),
             const InfoRow('界面框架', 'Flutter · flutter_miuix'),
             const InfoRow(
               '源码',
