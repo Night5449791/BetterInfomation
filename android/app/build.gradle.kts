@@ -29,9 +29,23 @@ android {
         }
     }
 
+    signingConfigs {
+        // Stable debug key committed to the repo so every CI build has the same
+        // signature and can be installed over the previous build with -r.
+        create("stable") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("stable")
+        }
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("stable")
         }
     }
 }

@@ -11,7 +11,6 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import rikka.shizuku.Shizuku
 import java.io.File
-import java.util.concurrent.TimeUnit
 
 class MainActivity : FlutterActivity() {
     companion object {
@@ -197,20 +196,32 @@ class MainActivity : FlutterActivity() {
         }
         t1.start()
         t2.start()
+        // Android's Process.waitFor(timeout, unit) is not implemented and throws,
+        // so wait on a helper thread instead.
+        var exitCode = -1
+        val waiter = Thread {
+            try {
+                exitCode = process.waitFor()
+            } catch (_: Throwable) {
+            }
+        }
+        waiter.start()
         val finished = try {
-            process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
+            waiter.join(timeoutMs)
+            !waiter.isAlive
         } catch (_: Throwable) {
             false
         }
         if (!finished) {
             runCatching { process.destroyForcibly() }
+            runCatching { waiter.join(500) }
             runCatching { t1.join(500) }
             runCatching { t2.join(500) }
             return ExecResult(-1, out.toString(), "执行超时")
         }
         runCatching { t1.join(2000) }
         runCatching { t2.join(2000) }
-        return ExecResult(runCatching { process.exitValue() }.getOrDefault(-1), out.toString(), err.toString())
+        return ExecResult(exitCode, out.toString(), err.toString())
     }
 
     private fun execRoot(args: Array<String>, timeoutMs: Long): ExecResult {
