@@ -298,8 +298,8 @@ class _DriversNotice extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   MiuixText(
-                    '当前通过 Shizuku（shell 身份）读取：GPU 利用率、ZRAM、背光、UFS 容量等节点仍可读取；'
-                    '调频策略、设备树、芯片唯一编号等节点会受限，标记「需要 Root 权限」的条目在 Root 模式下可见。',
+                    '当前以 Shizuku（shell 身份）读取，部分驱动节点受系统权限限制无法读取，页面内会标记为「需要 Root 权限」；'
+                    '不同机型上 GPU 利用率、ZRAM、背光等节点可能仍可读取。切换到 Root 模式可获得完整数据。',
                     style: theme.textStyles.footnote1,
                     color: fg.withValues(alpha: 0.85),
                   ),
@@ -323,7 +323,17 @@ class _InputDeviceRow extends StatelessWidget {
     final ts = MiuixTheme.of(context).textStyles;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-      child: MiuixText(name, style: ts.body2),
+      child: Row(
+        children: [
+          Expanded(
+            child: MiuixText(
+              name,
+              style: ts.body2,
+              textAlign: TextAlign.start,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
