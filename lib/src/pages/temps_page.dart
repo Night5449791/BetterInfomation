@@ -28,10 +28,26 @@ class TempsPage extends StatelessWidget {
         padding: padding,
         child: temps.isEmpty
             ? Center(
-                child: MiuixText(
-                  '没有读取到温度传感器',
-                  style: ts.body2,
-                  color: colors.onSurfaceVariantSummary,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MiuixText(
+                        '没有读取到温度传感器',
+                        style: ts.body2,
+                        color: colors.onSurfaceVariantSummary,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 6),
+                      MiuixText(
+                        'Shizuku（shell）身份通常无法读取 thermal_zone，授予 Root 后可查看。',
+                        style: ts.footnote1,
+                        color: colors.onSurfaceVariantSummary,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               )
             : ListView.builder(

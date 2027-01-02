@@ -69,8 +69,9 @@ class NetworkPage extends StatelessWidget {
       ],
     ];
 
-    final op = sVal(net['operator']);
+    final rawOperator = sVal(net['operator']);
     final simOp = sVal(net['sim_operator']);
+    final op = rawOperator.isNotEmpty ? rawOperator : simOp;
     final simState = sVal(net['sim_state']);
     final netType = sVal(net['network_type']);
     final mobileRows = <Widget>[
