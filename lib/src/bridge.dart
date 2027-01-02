@@ -39,7 +39,7 @@ class PrivilegeStatus {
     shizukuAvailable: false,
     shizukuGranted: false,
     shizukuVersion: 0,
-    detail: 'Checking privileges',
+    detail: '',
     uid: 0,
   );
 }
@@ -67,11 +67,17 @@ class Bridge {
     return await _channel.invokeMethod<String>('read') ?? '{}';
   }
 
+  /// Saves a UTF-8 label (stored as hex, max 128 bytes) through the privileged binary.
   Future<void> setLabel(String label) async {
-    final hex = label.codeUnits
-        .map((c) => c.toRadixString(16).padLeft(2, '0'))
+    final hex = utf8
+        .encode(label)
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
         .join();
-    await _channel.invokeMethod<String>('setLabel', {'hex': hex});
+    final res = await _channel.invokeMethod<String>('setLabel', {'hex': hex});
+    final decoded = decodeInfo(res ?? '{}');
+    if (decoded['ok'] == false) {
+      throw Exception(decoded['error']?.toString() ?? '保存失败');
+    }
   }
 
   void setPrivilegeListener(void Function(PrivilegeStatus) onChanged) {
