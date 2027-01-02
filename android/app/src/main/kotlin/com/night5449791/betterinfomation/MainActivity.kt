@@ -276,7 +276,7 @@ class MainActivity : FlutterActivity() {
 
     private fun runPrivileged(args: Array<String>, timeoutMs: Long): ExecResult {
         if (checkRoot()) {
-            val r = execRoot(args, timeoutMs)
+            val r = execRoot(arrayOf(binaryPath()) + args, timeoutMs)
             if (r.code == 0 || r.out.trimStart().startsWith("{")) return r
             Log.w(TAG, "root exec failed code=${r.code} err=${r.err.take(200)}")
         }

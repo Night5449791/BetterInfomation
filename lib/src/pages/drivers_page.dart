@@ -123,7 +123,10 @@ class DriversPage extends StatelessWidget {
     final zramOrig = numText(zram['orig_bytes'], (v) => fmtBytes(v));
     final zramCompr = numText(zram['compr_bytes'], (v) => fmtBytes(v));
     final zramMemUsed = numText(zram['mem_used_bytes'], (v) => fmtBytes(v));
-    final zramMemLimit = numText(zram['mem_limit_bytes'], (v) => fmtBytes(v));
+    final zramMemLimitRaw = zram['mem_limit_bytes'];
+    final zramMemLimit = zramMemLimitRaw is num
+        ? (zramMemLimitRaw <= 0 ? '无限制' : fmtBytes(zramMemLimitRaw))
+        : '';
     final zramMemMax =
         numText(zram['mem_used_max_bytes'], (v) => fmtBytes(v));
 
